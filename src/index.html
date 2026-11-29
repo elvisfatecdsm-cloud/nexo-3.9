@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | NEXO 3.9</title>
+  <link rel="icon" type="image/webp" href="img/emblema-nexo.webp">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body class="login-page banner-login">
+  <svg class="ondas" viewBox="0 0 1147 240" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 88 C190 115 273 201 471 211 S903 52 1147 42 V240 H0Z" fill="#f8ffff"/>
+    <path d="M0 94 C190 121 273 207 471 217 S903 58 1147 48 V240 H0Z" fill="#00889c"/>
+    <path d="M0 100 C190 130 273 218 471 228 S903 85 1147 76 V240 H0Z" fill="#005365"/>
+  </svg>
+  <main class="acesso">
+    <img class="logo-login" src="img/cabecalho-nexo.png" alt="NEXO 3.9 — Gestão de Riscos Ocupacionais">
+    <section class="login-container" aria-labelledby="tituloLogin">
+      <h1 id="tituloLogin"><img class="emblema-login" src="img/emblema-nexo.webp" alt="">Acesso ao Sistema</h1>
+      <form id="loginForm">
+        <div class="campo-login">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2a9 9 0 0 1 18 0v2Z"/></svg>
+          <input id="email" type="text" placeholder="Usuário" aria-label="Usuário" required autocomplete="off">
+        </div>
+        <div class="campo-login">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 15v3"/></svg>
+          <input id="senha" type="password" placeholder="Senha" aria-label="Senha" required autocomplete="off">
+          <button type="button" id="mostrarSenha" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l20 20M10.5 10.5a2.1 2.1 0 0 0 3 3M6.3 6.3C3.6 8 2 12 2 12s3.5 7 10 7c2 0 3.8-.7 5.3-1.8M10 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.1"/></svg></button>
+        </div>
+        <button type="submit" class="entrar">Entrar</button>
+        <p id="loginErro" role="alert" hidden>Usuário ou senha incorretos. Utilize admin / admin.</p>
+      </form>
+      <button type="button" id="recuperarSenha" class="esqueceu">Esqueceu a senha?</button>
+    </section>
+    <p class="demo-nota">Demonstração acadêmica</p>
+  </main>
+</body>
+</html>
