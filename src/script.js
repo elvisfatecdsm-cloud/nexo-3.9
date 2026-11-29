@@ -1,4 +1,3 @@
-// Login demonstrativo, baseado no código original da Letícia.
 const demoLoginKey = "nexo-demo-authenticated";
 if (document.body.dataset.requiresLogin === "true" && sessionStorage.getItem(demoLoginKey) !== "true") {
   window.location.replace("index.html");
@@ -25,13 +24,17 @@ if (logoutLink) {
     window.location.assign("index.html");
   });
 }
-// Registro e acompanhamento. A lista fica no navegador, não em um servidor.
 const form = document.querySelector("#ocorrenciaForm");
 if (form) {
   const chave = "nexo-ocorrencias-demo-v1";
   let ocorrencias = JSON.parse(localStorage.getItem(chave) || "[]");
   const campo = function(id) { return document.getElementById(id); };
-  const setoresDisponiveis = Array.from(campo("setor").options).map(function(opcao) { return opcao.value; }).filter(Boolean);
+  const setoresDisponiveis = [];
+  for (const opcao of campo("setor").options) {
+    if (opcao.value !== "") {
+      setoresDisponiveis.push(opcao.value);
+    }
+  }
   const categorias = {"Físico":"fisico", "Químico":"quimico", "Biológico":"biologico", "Ergonômico":"ergonomico", "Psicossocial":"ergonomico", "Mecânico / Acidentes":"acidente", "Não classificado":"sem-categoria"};
   const departamentosDisponiveis = ["Manutenção Mecânica", "Manutenção Elétrica", "Manutenção Predial", "Segurança do Trabalho", "Liderança", "Engenharia e Processos", "Qualidade", "Logística", "Almoxarifado", "Compras", "RH e Treinamento", "Serviço Social", "CIPA e Brigada", "TI"];
   const etapas = ["Encaminhada", "Em atendimento", "Aguardando verificação", "Encerrada"];
@@ -40,7 +43,6 @@ if (form) {
     return hoje.getFullYear() + "-" + String(hoje.getMonth() + 1).padStart(2, "0") + "-" + String(hoje.getDate()).padStart(2, "0");
   }
   campo("data").value = dataHoje();
-  // Uma página de painel, com seções alternadas pelo menu.
   const secoes = ["inicio", "registro", "painel", "relatorios"];
   function mostrarAba() {
     let aba = location.hash.slice(1);
@@ -70,7 +72,11 @@ if (form) {
     }
   }
   function lerApoios(container) {
-    return Array.from(container.querySelectorAll("input:checked:not(:disabled)")).map(function(check) { return check.value; });
+    const apoios = [];
+    for (const check of container.querySelectorAll("input:checked:not(:disabled)")) {
+      apoios.push(check.value);
+    }
+    return apoios;
   }
   const apoiosRegistro = campo("apoiosRegistro");
   criarApoios(apoiosRegistro, [], "");
@@ -97,18 +103,30 @@ if (form) {
   }
   function adicionarTexto(elemento, tag, texto) {
     const item = document.createElement(tag);
-    item.textContent = texto; // Evita interpretar textos digitados como HTML.
+    item.textContent = texto;
     elemento.appendChild(item);
   }
   function categoriaDe(item) {
-    // Compatibilidade com registros das versões anteriores.
-    return item.categoria === "Acidente" ? "Mecânico / Acidentes" : (item.categoria || "Não classificado");
+    if (item.categoria === "Acidente") {
+      return "Mecânico / Acidentes";
+    }
+    if (!item.categoria) {
+      return "Não classificado";
+    }
+    return item.categoria;
   }
   function resumoSetores(itens) {
-    return setoresDisponiveis.map(function(setor) {
-      const registros = itens.filter(function(item) { return item.setor === setor; });
-      return {setor: setor, registros: registros, total: registros.length, abertas: registros.filter(function(item) { return item.status !== "Encerrada"; }).length};
-    });
+    const resumo = [];
+    for (const setor of setoresDisponiveis) {
+      let total = 0;
+      for (const item of itens) {
+        if (item.setor === setor) {
+          total++;
+        }
+      }
+      resumo.push({setor: setor, total: total});
+    }
+    return resumo;
   }
   function barraResumo(container, nome, quantidade, maximo, cor) {
     const linha = document.createElement("div");
@@ -123,7 +141,6 @@ if (form) {
     adicionarTexto(linha, "strong", String(quantidade));
     container.appendChild(linha);
   }
-  // Relatório calculado a partir dos registros, sem depender dos filtros do painel.
   function atualizarRelatorio() {
     const total = ocorrencias.length;
     const encerradas = ocorrencias.filter(function(item) { return item.status === "Encerrada"; }).length;
@@ -135,16 +152,7 @@ if (form) {
     tipos.textContent = "";
     for (const tipo of ["Acidente", "Incidente", "Quase acidente", "Condição insegura"]) {
       const quantidade = ocorrencias.filter(function(item) { return item.tipo === tipo; }).length;
-      const linha = document.createElement("div");
-      linha.className = "barra-rel";
-      adicionarTexto(linha, "span", tipo);
-      const barra = document.createElement("progress");
-      barra.max = total || 1;
-      barra.value = quantidade;
-      barra.setAttribute("aria-label", tipo + ": " + quantidade);
-      linha.appendChild(barra);
-      adicionarTexto(linha, "strong", String(quantidade));
-      tipos.appendChild(linha);
+      barraResumo(tipos, tipo, quantidade, total);
     }
     const relSetores = campo("relSetores");
     relSetores.textContent = "";
@@ -156,7 +164,13 @@ if (form) {
     for (const categoria of Object.keys(categorias)) barraResumo(relCategorias, categoria, ocorrencias.filter(function(item) { return categoriaDe(item) === categoria; }).length, total, categorias[categoria]);
     const tabela = campo("relDepartamentos");
     tabela.textContent = "";
-    const departamentos = [...new Set(ocorrencias.map(function(item) { return item.responsavel; }))].sort();
+    const departamentos = [];
+    for (const item of ocorrencias) {
+      if (!departamentos.includes(item.responsavel)) {
+        departamentos.push(item.responsavel);
+      }
+    }
+    departamentos.sort();
     for (const departamento of departamentos) {
       const itens = ocorrencias.filter(function(item) { return item.responsavel === departamento; });
       const fechados = itens.filter(function(item) { return item.status === "Encerrada"; }).length;
@@ -189,7 +203,7 @@ if (form) {
       if (campo("filtroStatus").value && item.status !== campo("filtroStatus").value) { continue; }
       if (campo("filtroPrioridade").value && item.prioridade !== campo("filtroPrioridade").value) { continue; }
       if (campo("filtroSetor").value && item.setor !== campo("filtroSetor").value) continue;
-      const textoBusca = [item.protocolo, item.setor, item.responsavel, ...(item.apoios || [])].join(" ");
+      const textoBusca = item.protocolo + " " + item.setor + " " + item.responsavel + " " + (item.apoios || []).join(" ");
       if (!normalizar(textoBusca).includes(normalizar(campo("busca").value.trim()))) continue;
       const card = document.createElement("article");
       card.className = "ocorrencia " + item.prioridade.toLowerCase();
@@ -210,7 +224,13 @@ if (form) {
         const li = document.createElement("li");
         const indice = etapas.indexOf(etapa);
         const atual = etapas.indexOf(item.status);
-        li.textContent = (indice < atual ? "✓ " : indice === atual ? "● " : "○ ") + etapa;
+        if (indice < atual) {
+          li.textContent = "✓ " + etapa;
+        } else if (indice === atual) {
+          li.textContent = "● " + etapa;
+        } else {
+          li.textContent = "○ " + etapa;
+        }
         if (indice <= atual) li.className = "atingida";
         progresso.appendChild(li);
       }
@@ -290,12 +310,11 @@ if (form) {
     const setor = campo("setor").value.trim();
     const descricao = campo("descricao").value.trim();
     if (!setor || !descricao) { campo("mensagem").textContent = "Preencha o local e a descrição."; return; }
-    const ciencia = ["Segurança do Trabalho", "Liderança"].filter(function(area) { return area !== responsavel; });
     const item = {
       protocolo: "NX-" + String(ocorrencias.length + 1).padStart(3, "0"),
       tipo: campo("tipo").value, categoria: campo("categoria").value, setor: setor, data: campo("data").value,
       prioridade: campo("prioridade").value, responsavel: responsavel,
-      descricao: descricao, ciencia: ciencia.join(" e "), status: "Encaminhada", acao: "",
+      descricao: descricao, ciencia: "", status: "Encaminhada", acao: "",
       apoios: lerApoios(apoiosRegistro), horarios: {"Encaminhada": horario()}
     };
     item.ciencia = cienciaDe(item);
@@ -318,7 +337,6 @@ if (form) {
   exibir();
 }
 
-// Controles da tela de acesso do banner.
 const mostrarSenha = document.getElementById("mostrarSenha");
 if (mostrarSenha) {
   mostrarSenha.addEventListener("click", function() {
